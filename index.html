@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#18181b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>PagaYApp POS - Control Total</title>
+    <style>
+        :root {
+            --bg-main: #18181b;
+            --bg-card: #242429;
+            --bg-input: #fcfd96;
+            --input-text: #00003a;
+            --input-border: rgba(255, 255, 255, 0.55);
+            --primary: #fcfd96;
+            --primary-dark: #e8e97d;
+            --secondary: #fcfd96;
+            --warning: #fcfd96;
+            --danger: #fcfd96;
+            --text-main: #ffffff;
+            --text-muted: #fcfd96;
+            --border: rgba(252, 253, 150, 0.35);
+            --shadow-card: 0 3px 10px rgba(0, 0, 0, 0.45);
+            --icon-color: #fcfd96;
+            --btn-text: #00003a;
+            --header-bg: #00003a;
+            --tab-bg: #00003a;
+            --pill-bg: rgba(252, 253, 150, 0.14);
+        }
+        [data-theme="light"] {
+            --bg-main: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #00003a;
+            --input-text: #ffffff;
+            --input-border: #222222;
+            --primary: #fcfd96;
+            --primary-dark: #f0f184;
+            --secondary: #fcfd96;
+            --warning: #fcfd96;
+            --danger: #fcfd96;
+            --text-main: #222222;
+            --text-muted: #00005a;
+            --border: rgba(34, 34, 34, 0.16);
+            --shadow-card: 0 3px 10px rgba(0, 0, 90, 0.06);
+            --icon-color: #00005a;
+            --btn-text: #00005a;
+            --header-bg: #fcfd96;
+            --tab-bg: #ffffff;
+            --pill-bg: #fcfd96;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding-bottom: 92px;
+            overflow-x: hidden;
+        }
+        .ui-icon {
+            width: 17px;
+            height: 17px;
+            color: var(--icon-color);
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.85;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .ui-icon-sm { width: 13px; height: 13px; stroke-width: 1.9; }
+        .ui-icon-lg { width: 28px; height: 28px; stroke-width: 1.6; }
+        .nav-icon { display: flex; align-items: center; justify-content: center; height: 22px; }
+        .nav-icon .ui-icon { width: 21px; height: 21px; }
+        .nav-item.active .nav-icon .ui-icon { color: var(--text-muted); }
+        .btn-primary .ui-icon, .btn-secondary .ui-icon, .btn-warning .ui-icon, .btn-danger .ui-icon, .cart-bar .ui-icon { color: var(--btn-text); }
+        .prod-unit-tag .ui-icon { color: var(--text-muted); }
+
+        header {
+            background-color: var(--header-bg);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .biz-header-left { display: flex; align-items: center; gap: 10px; }
+        .biz-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            object-fit: cover;
+            background-color: var(--pill-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--icon-color);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .biz-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .biz-info h1 { font-size: 15px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+        .biz-info span { font-size: 11px; color: var(--text-muted); display: block; }
+        .rate-badge {
+            background-color: var(--pill-bg);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .section { display: none; padding: 16px; animation: fadeIn 0.2s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .search-wrap { position: relative; margin-bottom: 10px; flex: 1; }
+        .search-wrap input { padding-left: 38px; margin-bottom: 0; }
+        .search-wrap .search-icon {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            pointer-events: none; opacity: 0.9; z-index: 2;
+        }
+        .search-wrap .ui-icon { color: var(--input-text); }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--input-border);
+            background-color: var(--bg-input);
+            color: var(--input-text);
+            font-size: 15px;
+            font-weight: 600;
+            outline: none;
+            margin-bottom: 10px;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        input::placeholder { color: var(--input-text); opacity: 0.72; font-weight: 500; }
+        input:focus, select:focus { border-color: var(--text-muted); box-shadow: 0 0 0 2px rgba(252, 253, 150, 0.25); }
+        .field-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: block;
+            font-weight: 600;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background-color: var(--primary); color: var(--btn-text); }
+        .btn-secondary { background-color: var(--secondary); color: var(--btn-text); }
+        .btn-warning { background-color: var(--warning); color: var(--btn-text); }
+        .btn-danger { background-color: var(--danger); color: var(--btn-text); }
+        .btn-outline { background-color: var(--pill-bg); border: 1px solid var(--border); color: var(--text-main); }
+        .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 8px; width: auto; }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+        }
+        .alert-banner {
+            background-color: var(--pill-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-bottom: 12px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .product-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            box-shadow: var(--shadow-card);
+        }
+        .product-card:active { border-color: var(--text-muted); }
+        .product-card.out-of-stock { opacity: 0.55; pointer-events: none; }
+        .prod-name { font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--text-main); }
+        .prod-unit-tag {
+            font-size: 10px; color: var(--text-muted); background: var(--pill-bg);
+            border: 1px solid var(--border); padding: 3px 6px; border-radius: 4px;
+            display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; font-weight: 700;
+        }
+        .prod-price-usd { font-size: 16px; font-weight: 800; color: var(--text-muted); }
+        .prod-price-bs { font-size: 12px; color: var(--text-main); }
+        .prod-stock {
+            font-size: 11px; margin-top: 6px; padding: 2px 6px;
+            border-radius: 4px; background-color: var(--pill-bg); color: var(--text-muted);
+            border: 1px solid var(--border); align-self: flex-start;
+        }
+        .stock-low, .stock-out { color: var(--text-muted); font-weight: 700; }
+
+        .cart-bar {
+            position: fixed; bottom: 72px; left: 12px; right: 12px;
+            background-color: var(--primary); color: var(--btn-text); padding: 14px 18px;
+            border-radius: 14px; border: 1px solid var(--border); display: none; justify-content: space-between;
+            align-items: center; font-weight: 800; box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+            z-index: 40; cursor: pointer;
+        }
+        nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--tab-bg);
+            border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+            padding: 8px 0; z-index: 50;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; color: var(--text-main);
+            font-size: 11px; font-weight: 600; cursor: pointer; flex: 1; gap: 4px;
+        }
+        .nav-item.active { color: var(--text-muted); font-weight: 800; }
+
+        .modal {
+            display: none; position: fixed; inset: 0; background-color: rgba(0,0,0,0.65);
+            z-index: 100; align-items: flex-end;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background-color: var(--bg-card); width: 100%; max-height: 90vh; overflow-y: auto;
+            border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px;
+            border-top: 1px solid var(--border); animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+        }
+        .close-btn { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+        .stat-box { background-color: var(--bg-card); padding: 14px; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-card); }
+        .stat-label { font-size: 12px; color: var(--text-muted); }
+        .stat-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--text-main); }
+        .list-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+        .list-row:last-child { border-bottom: none; }
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; border: 1px solid var(--border); }
+        .badge-paid, .badge-fiado { background: var(--pill-bg); color: var(--text-muted); }
+
+        .toast-banner {
+            position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+            background-color: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+            padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.28); z-index: 200; display: none;
+            align-items: center; gap: 8px; max-width: 92%; text-align: center;
+        }
+
+        #userRegisterOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            color: var(--text-main);
+            z-index: 9998;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        .register-card {
+            max-width: 390px;
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        #accessLockOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            color: var(--text-main);
+            z-index: 9999;
+            padding: 24px;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .lock-card {
+            max-width: 360px;
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="userRegisterOverlay">
+        <div class="register-card">
+            <h2 style="font-size:18px; margin-bottom:6px; color:var(--text-muted);">Registro de Acceso</h2>
+            <p style="font-size:13px; color:var(--text-main); margin-bottom:14px;">
+                Completa tus datos para asignar tu ID de dispositivo/cliente y registrar tu acceso.
+            </p>
+            <label class="field-label">Nombre completo o del negocio *</label>
+            <input type="text" id="regNombre" placeholder="Ej. Carlos Pérez / Bodega Central">
+
+            <label class="field-label">WhatsApp *</label>
+            <input type="tel" id="regWhatsapp" placeholder="Ej. +584241234567">
+
+            <label class="field-label">Correo electrónico *</label>
+            <input type="email" id="regCorreo" placeholder="Ej. correo@ejemplo.com">
+
+            <div id="regErrorText" style="font-size:12px; color:var(--text-muted); margin-bottom:10px; display:none;"></div>
+
+            <button class="btn btn-primary" id="btnSubmitRegister" onclick="submitUserRegistration()">
+                <span data-icon="check"></span> Registrar y Entrar
+            </button>
+        </div>
+    </div>
+
+    <div id="accessLockOverlay">
+        <div class="lock-card">
+            <div style="display:flex; justify-content:center; margin-bottom:10px; color:var(--text-muted);">
+                <span data-icon="lock" data-icon-size="ui-icon-lg"></span>
+            </div>
+            <h2 id="accessLockTitle" style="font-size:18px; color:var(--text-muted); margin-bottom:8px;">Acceso Pausado</h2>
+            <p id="accessLockMsg" style="font-size:13px; color:var(--text-main); margin-bottom:14px;">
+                Tu acceso está restringido. Contacta a soporte para habilitarlo.
+            </p>
+            <div style="font-size:12px; color:var(--text-main); background:var(--pill-bg); border:1px solid var(--border); padding:8px 12px; border-radius:8px; margin-bottom:16px;">
+                ID Asignado: <strong style="color:var(--text-muted);" id="accessLockId">-</strong>
+            </div>
+            <button class="btn btn-primary" onclick="checkUserAccess(true)">
+                <span data-icon="history"></span> Reintentar Validación
+            </button>
+        </div>
+    </div>
+
+    <div id="toastBanner" class="toast-banner"></div>
+
+    <header>
+        <div class="biz-header-left">
+            <div class="biz-logo" id="headerLogoBox"></div>
+            <div class="biz-info">
+                <h1 id="headerBizName">Mi Negocio</h1>
+                <span id="headerBizSub">Comercio • Principal</span>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <button id="themeToggleBtn" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--pill-bg); border:1px solid var(--border); color:var(--icon-color); width:34px; height:34px; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center;"></button>
+            <div class="rate-badge" onclick="openRateModal()">
+                <span>Tasa:</span>
+                <span id="headerRate">50.00</span> Bs
+            </div>
+        </div>
+    </header>
+
+    <section id="sec-vender" class="section active">
+        <div id="lowStockBanner" class="alert-banner"></div>
+        <div class="search-wrap">
+            <span class="search-icon" data-icon="search"></span>
+            <input type="text" id="searchSell" placeholder="Buscar producto..." oninput="renderSellProducts()">
+        </div>
+        <div class="product-grid" id="sellProductGrid"></div>
+    </section>
+
+    <div class="cart-bar" id="cartBar" onclick="openCartModal()">
+        <span id="cartCount">0 artículos</span>
+        <span id="cartTotalDisplay">$0.00 | Bs 0.00</span>
+    </div>
+
+    <section id="sec-hoy" class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+            <h2 style="font-size: 18px; color:var(--text-muted);">Resumen de Hoy</h2>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-box">
+                <div class="stat-label">Vendido Contado</div>
+                <div class="stat-val" id="todayCash">$0.00</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Vendido Fiado</div>
+                <div class="stat-val" id="todayFiado">$0.00</div>
+            </div>
+        </div>
+        <div class="card">
+            <h3 style="font-size: 15px; margin-bottom: 8px; color:var(--text-muted);">Movimientos del Día</h3>
+            <div id="todayMovementsList"></div>
+        </div>
+    </section>
+
+    <section id="sec-productos" class="section">
+        <div style="display: flex; gap: 8px; margin-bottom: 12px; align-items:center;">
+            <div class="search-wrap" style="margin-bottom:0;">
+                <span class="search-icon" data-icon="search"></span>
+                <input type="text" id="searchProd" placeholder="Buscar en inventario..." oninput="renderInventory()">
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">
+                <span data-icon="plus"></span> Nuevo
+            </button>
+        </div>
+        <div class="card" id="inventoryList"></div>
+    </section>
+
+    <section id="sec-fiados" class="section">
+        <div class="stat-box" style="margin-bottom: 14px;">
+            <div class="stat-label">Total por Cobrar</div>
+            <div class="stat-val" style="font-size: 24px;" id="totalDebtDisplay">$0.00</div>
+        </div>
+        <div class="card" id="clientsList"></div>
+    </section>
+
+    <section id="sec-mas" class="section">
+        <h2 style="margin-bottom: 12px; font-size: 18px; color:var(--text-muted);">Identidad y Acceso del Dispositivo</h2>
+        <div class="card">
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">ID Asignado a este teléfono/usuario:</div>
+            <div style="font-size:16px; font-weight:800; color:var(--text-main); margin-bottom:8px;" id="cfgAssignedId">Sin asignar</div>
+            <div style="font-size:12px; color:var(--text-main); margin-bottom:10px;" id="userAccessStatusText">
+                Estado: Pendiente de verificación
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="checkUserAccess(true)">
+                    <span data-icon="history"></span> Verificar Acceso
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="openRegisterOverlay(true)">
+                    <span data-icon="edit"></span> Actualizar Datos
+                </button>
+            </div>
+        </div>
+
+        <h2 style="margin: 16px 0 12px; font-size: 18px; color:var(--text-muted);">Datos del Negocio</h2>
+        <div class="card">
+            <label class="field-label">Nombre del negocio</label>
+            <input type="text" id="cfgBizName" placeholder="Ej. Bodega Central">
+            <button class="btn btn-primary" onclick="saveBusinessConfig()">
+                <span data-icon="save"></span> Guardar Negocio
+            </button>
+        </div>
+    </section>
+
+    <nav>
+        <div class="nav-item active" onclick="switchTab('vender', this)">
+            <span class="nav-icon" data-icon="cart"></span>
+            <span>Vender</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('hoy', this)">
+            <span class="nav-icon" data-icon="chart"></span>
+            <span>Hoy</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('productos', this)">
+            <span class="nav-icon" data-icon="box"></span>
+            <span>Productos</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('fiados', this)">
+            <span class="nav-icon" data-icon="users"></span>
+            <span>Fiados</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('mas', this)">
+            <span class="nav-icon" data-icon="settings"></span>
+            <span>Más</span>
+        </div>
+    </nav>
+
+    <div class="modal" id="rateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color:var(--text-muted);">Actualizar Tasa</h3>
+                <button class="close-btn" onclick="closeModal('rateModal')">&times;</button>
+            </div>
+            <label class="field-label">Tasa actual (Bs por $1 USD)</label>
+            <input type="number" step="0.01" id="inputRate">
+            <button class="btn btn-primary" onclick="saveRate()">Guardar Tasa</button>
+        </div>
+    </div>
+
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color:var(--text-muted);">Nuevo Producto</h3>
+                <button class="close-btn" onclick="closeModal('productModal')">&times;</button>
+            </div>
+            <label class="field-label">Nombre</label>
+            <input type="text" id="prodName" placeholder="Ej. Harina PAN">
+            <label class="field-label">Precio Venta ($)</label>
+            <input type="number" step="0.01" id="prodPrice" placeholder="1.20">
+            <label class="field-label">Existencia</label>
+            <input type="number" step="0.001" id="prodStock" placeholder="10">
+            <button class="btn btn-primary" onclick="saveProduct()">Guardar Producto</button>
+        </div>
+    </div>
+
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color:var(--text-muted);">Cuenta Actual</h3>
+                <button class="close-btn" onclick="closeModal('cartModal')">&times;</button>
+            </div>
+            <div id="cartItemsList" style="margin-bottom: 12px;"></div>
+            <div style="font-size:18px; font-weight:800; margin-bottom:12px;">
+                Total: <span style="color:var(--text-muted);" id="modalTotalUsd">$0.00</span>
+            </div>
+            <button class="btn btn-primary" onclick="confirmSale()">Confirmar Venta</button>
+        </div>
+    </div>
+
+    <script>
+        const USER_DB_URL = "https://script.google.com/macros/s/AKfycbzEHRCBVvLM-mju9YzjK7CNUnlFwZYDycX_biFqWR9U9wG_w8MDbj8F0lSmVCZVB_M4sg/exec";
+
+        function uiIcon(name, sizeClass = '') {
+            const paths = {
+                store: '<path d="M3 9l2-5h14l2 5"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>',
+                cart: '<circle cx="9" cy="21" r="1.5"/><circle cx="20" cy="21" r="1.5"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.5L23 6H6"/>',
+                chart: '<path d="M4 20V10"/><path d="M12 20V4"/><path d="M20 20v-7"/>',
+                box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+                users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+                settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+                search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+                plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+                edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+                check: '<path d="M20 6 9 17l-5-5"/>',
+                lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+                history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+                save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>',
+                sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/>',
+                moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>'
+            };
+            return `<svg class="ui-icon ${sizeClass}" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.box}</svg>`;
+        }
+
+        function hydrateStaticIcons() {
+            document.querySelectorAll('[data-icon]').forEach(el => {
+                el.innerHTML = uiIcon(el.getAttribute('data-icon'), el.getAttribute('data-icon-size') || '');
+            });
+        }
+
+        function normalizeText(str) {
+            return (str || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function escapeHtml(str) {
+            return (str || '').toString()
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.innerText = msg;
+            el.style.display = 'inline-flex';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+        }
+
+        function readStorage(key) {
+            try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function writeStorage(key, val) {
+            try { window.localStorage.setItem(key, val); } catch (e) {}
+        }
+
+        let db = (() => {
+            const def = {
+                config: { bizName: 'Mi Negocio', cashier: 'Principal', rate: 50.00, theme: 'dark', logo: '' },
+                products: [],
+                clients: [],
+                movements: []
+            };
+            try {
+                const raw = readStorage('pagayapp_db_v2');
+                return raw ? Object.assign({}, def, JSON.parse(raw)) : def;
+            } catch (e) { return def; }
+        })();
+
+        let userProfile = (() => {
+            try {
+                const raw = readStorage('pagayapp_user_profile');
+                return raw ? JSON.parse(raw) : { id: '', nombre: '', whatsapp: '', correo: '', status: '' };
+            } catch (e) {
+                return { id: '', nombre: '', whatsapp: '', correo: '', status: '' };
+            }
+        })();
+
+        let cart = [];
+        let currentTab = 'vender';
+
+        function saveDB() {
+            writeStorage('pagayapp_db_v2', JSON.stringify(db));
+            updateHeader();
+        }
+
+        function saveUserProfile() {
+            writeStorage('pagayapp_user_profile', JSON.stringify(userProfile));
+            updateUserUI();
+        }
+
+        function updateUserUI() {
+            const idEl = document.getElementById('cfgAssignedId');
+            const stEl = document.getElementById('userAccessStatusText');
+            if (idEl) idEl.innerText = userProfile.id || 'Sin asignar';
+            if (stEl) {
+                stEl.innerText = userProfile.id
+                    ? `Usuario: ${userProfile.nombre || '-'} • Estado: ${userProfile.status || 'activo'}`
+                    : 'Estado: Pendiente de registro';
+            }
+        }
+
+        function openRegisterOverlay(isEditing = false) {
+            document.getElementById('regNombre').value = userProfile.nombre || '';
+            document.getElementById('regWhatsapp').value = userProfile.whatsapp || '';
+            document.getElementById('regCorreo').value = userProfile.correo || '';
+            document.getElementById('regErrorText').style.display = 'none';
+            document.getElementById('userRegisterOverlay').style.display = 'flex';
+            if (isEditing) document.getElementById('accessLockOverlay').style.display = 'none';
+        }
+
+        function closeRegisterOverlay() {
+            document.getElementById('userRegisterOverlay').style.display = 'none';
+        }
+
+        function setAccessLock(locked, title, msg, idText) {
+            const overlay = document.getElementById('accessLockOverlay');
+            if (!overlay) return;
+            document.getElementById('accessLockTitle').innerText = title || 'Acceso Pausado';
+            document.getElementById('accessLockMsg').innerText = msg || 'Tu acceso está restringido.';
+            document.getElementById('accessLockId').innerText = idText || userProfile.id || '-';
+            overlay.style.display = locked ? 'flex' : 'none';
+        }
+
+        async function submitUserRegistration() {
+            const nombre = document.getElementById('regNombre').value.trim();
+            const whatsapp = document.getElementById('regWhatsapp').value.trim();
+            const correo = document.getElementById('regCorreo').value.trim();
+            const errEl = document.getElementById('regErrorText');
+
+            if (!nombre || !whatsapp || !correo) {
+                errEl.innerText = 'Por favor completa nombre, WhatsApp y correo.';
+                errEl.style.display = 'block';
+                return;
+            }
+            errEl.style.display = 'none';
+
+            const assignedId = userProfile.id || ('USR-' + Math.floor(1000 + Math.random() * 9000));
+            const deviceShort = (navigator.platform || 'Móvil') + ' / ' + (navigator.userAgent.includes('Chrome') ? 'Chrome' : 'Web');
+
+            userProfile = Object.assign({}, userProfile, {
+                id: assignedId,
+                nombre,
+                whatsapp,
+                correo,
+                status: 'active'
+            });
+            saveUserProfile();
+            closeRegisterOverlay();
+
+            if (!USER_DB_URL) {
+                showToast(`ID ${assignedId} guardado localmente`);
+                return;
+            }
+
+            try {
+                const params = new URLSearchParams({
+                    action: 'register',
+                    id: assignedId,
+                    nombre: nombre,
+                    whatsapp: whatsapp,
+                    correo: correo,
+                    telefono_info: deviceShort,
+                    defaultStatus: 'active'
+                });
+                const sep = USER_DB_URL.includes('?') ? '&' : '?';
+                const res = await fetch(`${USER_DB_URL}${sep}${params.toString()}`, { cache: 'no-store' });
+                const data = await res.json();
+
+                if (data && data.registered) {
+                    userProfile.status = data.status || 'active';
+                    saveUserProfile();
+                    showToast(`Sincronizado en la nube (${assignedId})`);
+                } else {
+                    showToast(`Respuesta inesperada del servidor`);
+                }
+            } catch (e) {
+                showToast(`Error de red al sincronizar ${assignedId}`);
+            }
+        }
+
+        async function checkUserAccess(showFeedback = false) {
+            if (!userProfile.id) {
+                setAccessLock(false);
+                openRegisterOverlay(false);
+                return;
+            }
+            if (!USER_DB_URL) {
+                setAccessLock(false);
+                if (showFeedback) showToast(`ID ${userProfile.id} activo en modo local`);
+                return;
+            }
+
+            try {
+                const sep = USER_DB_URL.includes('?') ? '&' : '?';
+                const endpoint = `${USER_DB_URL}${sep}id=${encodeURIComponent(userProfile.id)}`;
+                const res = await fetch(endpoint, { cache: 'no-store' });
+                const data = await res.json();
+
+                if (!data || data.registered === false || data.status === 'unregistered') {
+                    await submitUserRegistration();
+                    return;
+                }
+
+                userProfile.status = data.status || 'active';
+                if (data.nombre) userProfile.nombre = data.nombre;
+                saveUserProfile();
+
+                if (data.status === 'suspended' || data.status === 'pending') {
+                    setAccessLock(
+                        true,
+                        data.status === 'pending' ? 'Acceso Pendiente' : 'Acceso Pausado',
+                        data.message || 'Tu acceso requiere aprobación o pago.',
+                        userProfile.id
+                    );
+                } else {
+                    setAccessLock(false);
+                    if (showFeedback) showToast('Acceso verificado y activo');
+                }
+            } catch (e) {
+                if (userProfile.status === 'suspended' || userProfile.status === 'pending') {
+                    setAccessLock(true, 'Acceso Pausado', 'Sin conexión para verificar reactivación.', userProfile.id);
+                } else {
+                    setAccessLock(false);
+                    if (showFeedback) showToast('Sin conexión al servidor; operando con datos locales');
+                }
+            }
+        }
+
+        function updateHeader() {
+            document.getElementById('headerBizName').innerText = db.config.bizName || 'Mi Negocio';
+            document.getElementById('headerBizSub').innerText = `${db.config.cashier || 'Principal'}${userProfile.id ? ' • ' + userProfile.id : ''}`;
+            document.getElementById('headerRate').innerText = parseFloat(db.config.rate || 50).toFixed(2);
+            document.getElementById('cfgBizName').value = db.config.bizName || '';
+            const logoBox = document.getElementById('headerLogoBox');
+            if (logoBox) logoBox.innerHTML = uiIcon('store');
+        }
+
+        function switchTab(tab, el) {
+            currentTab = tab;
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('sec-' + tab).classList.add('active');
+            if (el) el.classList.add('active');
+            updateCartBar();
+            if (tab === 'vender') renderSellProducts();
+            if (tab === 'hoy') renderToday();
+            if (tab === 'productos') renderInventory();
+            if (tab === 'fiados') renderClients();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function openRateModal() {
+            document.getElementById('inputRate').value = parseFloat(db.config.rate || 50).toFixed(2);
+            openModal('rateModal');
+        }
+        function saveRate() {
+            const val = parseFloat(document.getElementById('inputRate').value);
+            if (val > 0) {
+                db.config.rate = val;
+                saveDB();
+                renderSellProducts();
+                closeModal('rateModal');
+                showToast('Tasa actualizada');
+            }
+        }
+
+        function renderSellProducts() {
+            const q = normalizeText(document.getElementById('searchSell').value);
+            const grid = document.getElementById('sellProductGrid');
+            grid.innerHTML = '';
+            const filtered = db.products.filter(p => normalizeText(p.name).includes(q));
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Agrega productos en la pestaña Productos para vender.</div>';
+                return;
+            }
+            filtered.forEach(p => {
+                const bs = (p.price * db.config.rate).toFixed(2);
+                grid.innerHTML += `
+                    <div class="product-card ${p.stock <= 0 ? 'out-of-stock' : ''}" onclick="addToCart(${p.id}, 1)">
+                        <div class="prod-name">${escapeHtml(p.name)}</div>
+                        <div>
+                            <div class="prod-price-usd">$${p.price.toFixed(2)}</div>
+                            <div class="prod-price-bs">Bs ${bs}</div>
+                        </div>
+                        <div class="prod-stock">${p.stock <= 0 ? 'Agotado' : 'Stock: ' + p.stock}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function addToCart(prodId, qty) {
+            const prod = db.products.find(p => p.id === prodId);
+            if (!prod || prod.stock <= 0) return;
+            const ex = cart.find(c => c.id === prodId);
+            if (ex) ex.qty = Math.min(prod.stock, ex.qty + qty);
+            else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+            updateCartBar();
+            showToast(`${prod.name} agregado`);
+        }
+
+        function updateCartBar() {
+            const bar = document.getElementById('cartBar');
+            if (cart.length === 0 || currentTab !== 'vender') {
+                bar.style.display = 'none';
+                return;
+            }
+            const totalUsd = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            document.getElementById('cartCount').innerText = `${cart.length} ítem(s) | Ver Cuenta`;
+            document.getElementById('cartTotalDisplay').innerText = `$${totalUsd.toFixed(2)} | Bs ${(totalUsd * db.config.rate).toFixed(2)}`;
+            bar.style.display = 'flex';
+        }
+
+        function openCartModal() {
+            const list = document.getElementById('cartItemsList');
+            let totalUsd = 0;
+            list.innerHTML = cart.map(i => {
+                const sub = i.price * i.qty;
+                totalUsd += sub;
+                return `<div class="list-row"><span>${escapeHtml(i.name)} × ${i.qty}</span><strong>$${sub.toFixed(2)}</strong></div>`;
+            }).join('');
+            document.getElementById('modalTotalUsd').innerText = '$' + totalUsd.toFixed(2);
+            openModal('cartModal');
+        }
+
+        function confirmSale() {
+            if (cart.length === 0) return;
+            const totalUsd = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            cart.forEach(i => {
+                const p = db.products.find(x => x.id === i.id);
+                if (p) p.stock = Math.max(0, p.stock - i.qty);
+            });
+            db.movements.unshift({
+                id: Date.now(),
+                type: 'venta',
+                desc: 'Venta Contado',
+                amountUsd: totalUsd,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            cart = [];
+            saveDB();
+            updateCartBar();
+            renderSellProducts();
+            closeModal('cartModal');
+            showToast('Venta registrada');
+        }
+
+        function renderToday() {
+            const cash = db.movements.reduce((s, m) => s + (m.amountUsd || 0), 0);
+            document.getElementById('todayCash').innerText = '$' + cash.toFixed(2);
+            document.getElementById('todayFiado').innerText = '$0.00';
+            document.getElementById('todayMovementsList').innerHTML = db.movements.length
+                ? db.movements.map(m => `<div class="list-row"><span>${escapeHtml(m.desc)} (${m.time})</span><strong>$${m.amountUsd.toFixed(2)}</strong></div>`).join('')
+                : '<p style="color:var(--text-muted); font-size:13px;">Sin movimientos hoy.</p>';
+        }
+
+        function renderInventory() {
+            const q = normalizeText(document.getElementById('searchProd').value);
+            const list = document.getElementById('inventoryList');
+            const filtered = db.products.filter(p => normalizeText(p.name).includes(q));
+            list.innerHTML = filtered.length
+                ? filtered.map(p => `<div class="list-row"><div><strong>${escapeHtml(p.name)}</strong><div style="font-size:12px; color:var(--text-muted);">$${p.price.toFixed(2)}</div></div><span class="badge badge-paid">${p.stock} u</span></div>`).join('')
+                : '<p style="color:var(--text-muted); font-size:13px;">Sin productos.</p>';
+        }
+
+        function openProductModal() {
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodPrice').value = '';
+            document.getElementById('prodStock').value = '';
+            openModal('productModal');
+        }
+
+        function saveProduct() {
+            const name = document.getElementById('prodName').value.trim();
+            const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+            const stock = parseFloat(document.getElementById('prodStock').value) || 0;
+            if (!name || price <= 0) { showToast('Ingresa nombre y precio'); return; }
+            db.products.push({ id: Date.now(), name, price, stock });
+            saveDB();
+            renderInventory();
+            renderSellProducts();
+            closeModal('productModal');
+            showToast('Producto guardado');
+        }
+
+        function renderClients() {
+            document.getElementById('totalDebtDisplay').innerText = '$0.00';
+            document.getElementById('clientsList').innerHTML = '<p style="color:var(--text-muted); font-size:13px;">Sin saldos pendientes.</p>';
+        }
+
+        function saveBusinessConfig() {
+            db.config.bizName = document.getElementById('cfgBizName').value.trim() || 'Mi Negocio';
+            saveDB();
+            showToast('Negocio guardado');
+        }
+
+        function applyTheme(theme) {
+            const t = theme === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+            const btn = document.getElementById('themeToggleBtn');
+            if (btn) btn.innerHTML = uiIcon(t === 'light' ? 'moon' : 'sun');
+        }
+
+        function toggleTheme() {
+            const next = (db.config.theme || 'dark') === 'dark' ? 'light' : 'dark';
+            db.config.theme = next;
+            saveDB();
+            applyTheme(next);
+        }
+
+        hydrateStaticIcons();
+        applyTheme(db.config.theme || 'dark');
+        updateHeader();
+        updateUserUI();
+        renderSellProducts();
+
+        if (!userProfile.id) {
+            openRegisterOverlay(false);
+        } else {
+            checkUserAccess(false);
+        }
+    </script>
+</body>
+</html>
