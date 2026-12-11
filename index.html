@@ -689,12 +689,9 @@
                 <span data-icon="lock" data-icon-size="ui-icon-lg"></span>
             </div>
             <h2 style="font-size:18px; color:#f87171; margin-bottom:8px;">Acceso Pausado</h2>
-            <p id="licenseLockMsg" style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+            <p id="licenseLockMsg" style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
                 Tu suscripción presenta un pago pendiente. Contacta a soporte para reactivar el sistema.
             </p>
-            <div style="font-size:12px; color:var(--text-main); background:var(--bg-main); padding:8px 12px; border-radius:8px; margin-bottom:16px;">
-                ID de Licencia: <strong id="licenseLockId">-</strong>
-            </div>
             <button class="btn btn-primary" onclick="checkLicenseStatus(true)">
                 <span data-icon="history"></span> Reintentar Validación
             </button>
@@ -808,24 +805,7 @@
     </section>
 
     <section id="sec-mas" class="section">
-        <h2 style="margin-bottom: 12px; font-size: 18px;">Licencia y Suscripción</h2>
-        <div class="card">
-            <label class="field-label">ID de Licencia del Negocio (Ej. NEG-001)</label>
-            <input type="text" id="cfgLicenseId" placeholder="Ej. TEST-01">
-            <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;" id="licenseStatusText">
-                Estado local: Sin validar en servidor
-            </div>
-            <div style="display:flex; gap:8px;">
-                <button class="btn btn-primary btn-sm" onclick="saveAndCheckLicense()">
-                    <span data-icon="check"></span> Guardar y Validar
-                </button>
-                <button class="btn btn-outline btn-sm" onclick="checkLicenseStatus(true)">
-                    <span data-icon="history"></span> Verificar Ahora
-                </button>
-            </div>
-        </div>
-
-        <h2 style="margin: 16px 0 12px; font-size: 18px;">Apariencia y Tema</h2>
+        <h2 style="margin-bottom: 12px; font-size: 18px;">Apariencia y Tema</h2>
         <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
             <div>
                 <div style="font-weight:700; font-size:14px;">Modo Visual de la App</div>
@@ -897,20 +877,6 @@
             </div>
             <button class="btn btn-secondary" onclick="saveAutoCloseConfig()">
                 <span data-icon="save"></span> Guardar Configuración de Cierre
-            </button>
-        </div>
-
-        <h3 style="margin: 16px 0 10px; font-size: 16px;">Respaldo y Reinicio</h3>
-        <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
-            <button class="btn btn-secondary" onclick="exportBackup()">
-                <span data-icon="upload"></span> Exportar Respaldo (JSON)
-            </button>
-            <label class="btn btn-outline" style="text-align: center; cursor: pointer;">
-                <span data-icon="download"></span> Restaurar Respaldo
-                <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)">
-            </label>
-            <button class="btn btn-danger" onclick="resetDemoData()">
-                <span data-icon="trash"></span> Borrar Negocio / Reiniciar Todo
             </button>
         </div>
     </section>
@@ -1351,7 +1317,7 @@
                 chart: '<path d="M4 20V10"/><path d="M12 20V4"/><path d="M20 20v-7"/>',
                 box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
                 users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-                settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+                settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
                 scale: '<path d="M12 3v18"/><path d="M6 7h12"/><path d="m6 7-3 7h6l-3-7z"/><path d="m18 7-3 7h6l-3-7z"/><path d="M8 21h8"/>',
                 sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
                 moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>',
@@ -1367,7 +1333,6 @@
                 save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
                 receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>',
                 upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
-                download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
                 clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>',
                 alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
                 calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'
@@ -1443,14 +1408,6 @@
             }
         }
 
-        function removeStorageSafe(key) {
-            try {
-                window.localStorage.removeItem(key);
-            } catch (e) {
-                // Ignorar si está bloqueado
-            }
-        }
-
         function getDefaultDB() {
             return {
                 config: {
@@ -1520,40 +1477,18 @@
             return (db.config && db.config.licenseId) ? db.config.licenseId.trim() : '';
         }
 
-        function updateLicenseStatusLabel(text) {
-            const el = document.getElementById('licenseStatusText');
-            if (el) el.innerText = text;
-        }
-
         function setLicenseLocked(locked, message) {
             const overlay = document.getElementById('licenseLockOverlay');
             const msgEl = document.getElementById('licenseLockMsg');
-            const idEl = document.getElementById('licenseLockId');
             if (!overlay) return;
-            if (idEl) idEl.innerText = getLicenseId() || 'Sin asignar';
             if (msgEl && message) msgEl.innerText = message;
             overlay.style.display = locked ? 'flex' : 'none';
         }
 
-        function saveAndCheckLicense() {
-            const input = document.getElementById('cfgLicenseId');
-            if (!input) return;
-            db.config.licenseId = input.value.trim();
-            saveDB();
-            checkLicenseStatus(true);
-        }
-
         async function checkLicenseStatus(showFeedback = false) {
             const licId = getLicenseId();
-            if (!licId) {
+            if (!licId || !LICENSE_CHECK_URL) {
                 setLicenseLocked(false);
-                updateLicenseStatusLabel('Estado local: Sin ID de licencia asignado');
-                return;
-            }
-            if (!LICENSE_CHECK_URL) {
-                setLicenseLocked(false);
-                updateLicenseStatusLabel(`ID: ${licId} • Pendiente de conectar URL remota`);
-                if (showFeedback) showToast(`ID ${licId} guardado (URL remota aún no configurada)`, 'check');
                 return;
             }
 
@@ -1572,24 +1507,15 @@
                     checkedAt: Date.now()
                 };
                 writeStorageSafe('pagayapp_license_cache', JSON.stringify(record));
-                const isSuspended = record.status === 'suspended';
-                setLicenseLocked(isSuspended, record.message);
-                updateLicenseStatusLabel(
-                    isSuspended
-                        ? `ID: ${licId} • PAUSADA (${record.message})`
-                        : `ID: ${licId} • ACTIVA`
-                );
+                setLicenseLocked(record.status === 'suspended', record.message);
                 if (showFeedback) showToast('Estado de licencia actualizado', 'check');
             } catch (err) {
                 if (cached && cached.status === 'suspended') {
                     setLicenseLocked(true, cached.message);
-                    updateLicenseStatusLabel(`ID: ${licId} • PAUSADA (caché local)`);
                 } else if (cached && (Date.now() - cached.checkedAt) > GRACE_PERIOD_MS) {
                     setLicenseLocked(true, 'Sin conexión por más de 48h. Conéctate a internet para validar tu licencia.');
-                    updateLicenseStatusLabel(`ID: ${licId} • Validación vencida (sin conexión)`);
                 } else {
                     setLicenseLocked(false);
-                    updateLicenseStatusLabel(`ID: ${licId} • Sin conexión (modo gracia activo)`);
                     if (showFeedback) showToast('Sin conexión; operando en modo local', 'alert');
                 }
             }
@@ -1643,7 +1569,6 @@
                 previewBox.innerHTML = `${uiIcon('upload')}<span style="font-size:11px; color:var(--text-muted); font-weight:700; margin-top:6px;">Cargar imagen</span><input type="file" id="cfgLogoInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">`;
             }
 
-            document.getElementById('cfgLicenseId').value = db.config.licenseId || '';
             document.getElementById('cfgBizType').value = db.config.bizType || 'Bodega / Abasto';
             document.getElementById('cfgBizName').value = db.config.bizName || '';
             document.getElementById('cfgRif').value = db.config.rif || '';
@@ -2675,59 +2600,6 @@
             db.config.autoCloseEnabled = document.getElementById('cfgAutoCloseEnabled').checked;
             saveDB();
             showToast('Configuración de cierre automático guardada', 'check');
-        }
-
-        function exportBackup() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-            const dl = document.createElement('a');
-            dl.setAttribute("href", dataStr);
-            dl.setAttribute("download", `Respaldo_${db.config.bizName.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.json`);
-            document.body.appendChild(dl);
-            dl.click();
-            dl.remove();
-            showToast('Respaldo descargado', 'upload');
-        }
-
-        function importBackup(event) {
-            const file = event.target.files[0];
-            if(!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    db = normalizeDB(JSON.parse(e.target.result));
-                    saveDB();
-                    applyTheme(db.config.theme || 'dark');
-                    updateHeader();
-                    renderSellProducts();
-                    renderInventory();
-                    renderClients();
-                    renderToday();
-                    checkLicenseStatus(false);
-                    showToast('Respaldo restaurado', 'check');
-                } catch(err) {
-                    showToast('Archivo de respaldo inválido', 'alert');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function resetDemoData() {
-            if(confirm('¿Seguro que deseas borrar el negocio y reiniciar todos los datos?')) {
-                removeStorageSafe('pagayapp_db_v2');
-                removeStorageSafe('ultimo_cierre_auto_fecha');
-                db = getDefaultDB();
-                memoryFallbackDB = db;
-                cart = [];
-                applyTheme(db.config.theme || 'dark');
-                updateHeader();
-                updateCartBar();
-                renderSellProducts();
-                renderInventory();
-                renderClients();
-                renderToday();
-                checkLicenseStatus(false);
-                showToast('Negocio reiniciado', 'trash');
-            }
         }
 
         function applyTheme(theme) {
